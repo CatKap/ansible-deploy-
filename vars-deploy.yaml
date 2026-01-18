@@ -1,0 +1,21 @@
+ssh_key_local_path: /home/kapitan/.ssh/gitclone_key
+ssh_key_file: /home/psyco/.ssh/psyco_clone
+user: psyco
+workdir: /var/psyco/
+
+deploy-repos:
+  - name: psyco-arts
+    uri: /articles/
+    url: git@github.com:victrixv/psycho-articles.git
+
+  - name: psyco-auth
+    uri: /login/
+    url: git@github.com:victrixv/psycho-authorization.git
+
+  - name: psyco-meets 
+    uri: /meetings/
+    url: git@github.com:CatKap/sixPsyh.git
+
+
+
+

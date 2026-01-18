@@ -1,0 +1,30 @@
+- name: Download repos and deploy docker containers 
+  hosts: psyco
+  vars_files:
+    - vars-deploy.yaml 
+
+  pre_tasks:
+
+    - name: Create user for deploy
+      ansible.builtin.user:
+        name: {{ user }}
+
+    - name: Copy ssh clone key
+      ansible.builtin.copy:
+        src: {{ ssh_key_local_path }}
+        dest: {{ ssh_key_file }}
+        mode: "500"
+        owner: {{ user }}
+
+  roles:
+    - role: repo
+      vars:
+        ssh_key: {{ssh_key_file}}
+        dir: {{ workdir }}
+        user: {{user}}
+        repos: {{ deploy-repos }}
+
+
+
+
+

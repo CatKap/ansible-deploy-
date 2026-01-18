@@ -1,0 +1,10 @@
+
+- name: Create user for psyco
+  ansible.builtin.user:
+    name: psyco
+
+- name: Copy pulling ssh key
+  ansible.builtin.file:
+    
+
+
