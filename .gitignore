@@ -1,3 +1,4 @@
 vars-secret.yaml
 .ansible
 inventory.yml
+artifacts/

@@ -1,4 +1,0 @@
-[0;31m[ERROR]: Unable to retrieve file contents.[0m
-[0;31mCould not find or access '/home/kapitan/Cooooodiiiing/psyco/psyco-deploy/playbook-repos.yaml' on the Ansible Controller.[0m
-[0;31mIf you are using a module and expect the file to exist on the remote, see the remote_src option: [Errno 2] No such file or directory: '/home/kapitan/Cooooodiiiing/psyco/psyco-deploy/playbook-repos.yaml'[0m
-[0;31m[0m
