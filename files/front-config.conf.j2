@@ -1,0 +1,26 @@
+server {
+  listen 80;
+  server_name {{inventory_hostname}} www.{{inventory_hostname}};
+  return 301 https://$host$request_uri;
+}
+
+
+
+server {
+  listen 443 ssl;
+  
+  add_header 'Access-Control-Allow-Origin' '*' always;
+  server_name {{inventory_hostname}} www.{{inventory_hostname}};
+  
+  location / {
+
+    root /var/www/{{inventory_hostname}};
+    index index.html;
+    try_files $uri $uri/ /index.html;
+  }
+
+  location = /favicon.ico {
+      log_not_found off;
+      access_log off;
+  }
+}

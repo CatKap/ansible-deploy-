@@ -1,0 +1,126 @@
+
+proxy_cache_path /data/nginx/cache levels=1 keys_zone=foo:10m;
+
+server {
+  listen 80;
+  server_name {{inventory_hostname}} www.{{inventory_hostname}};
+  return 301 https://$host$request_uri;
+}
+
+
+
+
+server {
+  listen 443 ssl;
+  server_name {{inventory_hostname}} www.{{inventory_hostname}};
+
+  if ($http_origin ~* "^https://([a-z0-9-]+\.)?{{host_splitted[-2]}}\.{{host_splitted[-1]}}$") {
+      set $cors_origin $http_origin;
+  } 
+
+
+ {% for name, service in uri_map.items() %} 
+    
+    {% if service.public is defined %}
+      {%for location in service.public %}
+
+      location /{{service.base}}{{location}} {
+
+      if ($request_method = 'OPTIONS') {
+            add_header 'Access-Control-Allow-Origin' '$cors_origin';
+            #
+            # Om nom nom cookies
+            #
+            add_header 'Access-Control-Allow-Credentials' 'true';
+            add_header 'Access-Control-Allow-Methods' 'DELETE, GET, POST, OPTIONS';
+            #
+            # Custom headers and headers various browsers *should* be OK with but aren't
+            add_header 'Access-Control-Allow-Headers' '*';
+            #add_header 'Access-Control-Allow-Headers' 'DNT,X-CustomHeader,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type';
+            #
+            # Tell client that this pre-flight info is valid for 20 days
+            #
+            add_header 'Access-Control-Max-Age' 1728000;
+            add_header 'Content-Type' 'text/plain charset=UTF-8';
+            add_header 'Content-Length' 0;
+            return 204;
+         }
+      {%for method in cors_policy.allowed_methods%}
+
+         if ($request_method = '{{method}}') {
+            add_header 'Access-Control-Allow-Origin' '$cors_origin' always;
+            add_header 'Access-Control-Allow-Credentials' 'true' always;
+            add_header 'Access-Control-Allow-Methods' '{{cors_policy.allowed_methods | join(', ')}} OPTIONS' always;
+            add_header 'Access-Control-Allow-Headers' '*' always;
+            #add_header 'Access-Control-Allow-Headers' 'DNT,X-CustomHeader,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type';
+         }
+
+      {%endfor%}
+
+        proxy_pass http://localhost:{{ports[name]}}/{{location}};
+      }
+      {%endfor%}
+
+    {%endif%}
+
+
+    {% if service.private is defined %}
+
+      {%for location in service.private %}
+
+  location /{{service.base}}{{location}} {
+
+      {%for method in cors_policy.allowed_methods%}
+
+         if ($request_method = '{{method}}') {
+            add_header 'Access-Control-Allow-Origin' '$cors_origin' always;
+            add_header 'Access-Control-Allow-Credentials' 'true' always;
+            add_header 'Access-Control-Allow-Methods' '{{cors_policy.allowed_methods | join(', ')}} OPTIONS' always;
+            add_header 'Access-Control-Allow-Headers' '*' always;
+            #add_header 'Access-Control-Allow-Headers' 'DNT,X-CustomHeader,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type';
+         }
+
+      {%endfor%}
+
+      if ($request_method = 'OPTIONS') {
+            add_header 'Access-Control-Allow-Origin' '$cors_origin';
+            #
+            # Om nom nom cookies
+            #
+            add_header 'Access-Control-Allow-Credentials' 'true';
+            add_header 'Access-Control-Allow-Methods' 'DELETE, GET, POST, OPTIONS';
+            #
+            # Custom headers and headers various browsers *should* be OK with but aren't
+            #
+            add_header 'Access-Control-Allow-Headers' '*';
+            #add_header 'Access-Control-Allow-Headers' 'DNT,X-CustomHeader,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type';
+            #
+            # Tell client that this pre-flight info is valid for 20 days
+            #
+            add_header 'Access-Control-Max-Age' 1728000;
+            add_header 'Content-Type' 'text/plain charset=UTF-8';
+            add_header 'Content-Length' 0;
+            return 204;
+         }
+        
+
+
+
+    proxy_pass http://localhost:{{ports[name]}}/;
+    auth_jwt  "closed loc";
+    auth_jwt_key_request /jwks_uri; 
+  }
+
+  {%endfor%}
+
+    {%endif%}
+
+ {% endfor %}
+
+ location = /jwks_uri {
+    internal;
+    proxy_cache foo;
+    proxy_pass  http://localhost:{{ports[auth.service]}}/{{auth.jwks_uri}};
+  }
+
+}

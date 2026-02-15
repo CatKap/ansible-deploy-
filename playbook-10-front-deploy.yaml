@@ -1,0 +1,42 @@
+- name: Deploy front repository
+  hosts: front
+  vars_files:
+    - vars-secret.yaml
+    - vars-deploy.yaml
+
+  roles:
+    - role: repo
+      vars:
+        personal_access_token: "{{pat}}"
+        dir: "{{workdir}}"
+        repos: "{{front}}"
+
+            
+            
+
+  tasks:
+
+    - name: Copy data from repository to nginx dir
+      ansible.builtin.copy:
+         src: "{{workdir}}{{front[0].name}}/{{front[0].dir}}/"
+         dest: "/var/www/{{inventory_hostname}}/"
+         owner: www-data
+         group: www-data
+         remote_src: true
+      become: true
+
+    - name: Add nginx config
+      template:
+        src: ./files/front-config.conf.j2
+        dest: "/etc/nginx/sites-enabled/{{inventory_hostname}}.conf"
+      become: true
+      
+      
+    - name: Restart the nginx service
+      ansible.builtin.systemd_service:
+        name: nginx
+        state: restarted
+      become: true # Requires elevated privileges to manage services
+        
+      
+

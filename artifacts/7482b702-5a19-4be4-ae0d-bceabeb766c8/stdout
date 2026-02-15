@@ -1,0 +1,120 @@
+
+PLAY [all] *********************************************************************
+
+TASK [set_fact] ****************************************************************
+[0;32mok: [rewrd][0m
+
+PLAY [Download repos and deploy docker containers] *****************************
+
+TASK [Gathering Facts] *********************************************************
+[1;35m[WARNING]: Host 'rewrd' is using the discovered Python interpreter at '/usr/bin/python3.11', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.20/reference_appendices/interpreter_discovery.html for more information.[0m
+[0;32mok: [rewrd][0m
+
+TASK [Create user for deploy] **************************************************
+[0;32mok: [rewrd][0m
+
+TASK [repo : Check if a gitclone exists] ***************************************
+[0;33mchanged: [rewrd][0m
+
+TASK [repo : Download binary] **************************************************
+[0;36mskipping: [rewrd][0m
+
+TASK [repo : Set up agent if required] *****************************************
+[0;36mskipping: [rewrd][0m
+
+TASK [repo : Create working dir] ***********************************************
+[0;32mok: [rewrd][0m
+
+TASK [repo : Clone repos] ******************************************************
+[1;35m[WARNING]: Using world-readable permissions for temporary files Ansible needs to create when becoming an unprivileged user. This may be insecure. For information on securing this, see https://docs.ansible.com/ansible-core/2.20/playbook_guide/playbooks_privilege_escalation.html#risks-of-becoming-an-unprivileged-user[0m
+[1;35m[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.[0m
+[0;35m[0m
+[0;33mchanged: [rewrd] => (item={'name': 'psyco-arts', 'url': 'https://github.com/DIVAtons/go-articles.git', 'container_port': 8080})[0m
+[0;33mchanged: [rewrd] => (item={'name': 'psyco-auth', 'url': 'https://github.com/DIVAtons/go-auth.git', 'container_port': 8080, 'env': {'JWT_SECRET': 'woeafji#@ORvosifhe0w9@#ORhohfweu'}})[0m
+[0;33mchanged: [rewrd] => (item={'name': 'psyco-meets', 'branch': 'postgres', 'url': 'https://github.com/DIVAtons/go-meetings.git', 'container_port': 8080})[0m
+
+PLAY [Onhost docker build playbook] ********************************************
+
+TASK [Gathering Facts] *********************************************************
+[0;32mok: [rewrd][0m
+
+TASK [Init sha_sums] ***********************************************************
+[0;32mok: [rewrd][0m
+
+TASK [Read previos sha265 sums of containers] **********************************
+[0;36mincluded: /home/kapitan/Cooooodiiiing/psyco/psyco-deploy/toolchain/task-read-file-from-node.yaml for rewrd[0m
+
+TASK [Check if vars file exists on host] ***************************************
+[0;32mok: [rewrd][0m
+
+TASK [Read vars file from remote node] *****************************************
+[0;32mok: [rewrd][0m
+
+TASK [Load vars into Ansible] **************************************************
+[0;32mok: [rewrd][0m
+
+TASK [Get sha256 of exsisting repos] *******************************************
+[0;36mincluded: /home/kapitan/Cooooodiiiing/psyco/psyco-deploy/toolchain/task-get-sha256-from-git.yaml for rewrd => (item={'name': 'psyco-arts', 'url': 'https://github.com/DIVAtons/go-articles.git', 'container_port': 8080})[0m
+[0;36mincluded: /home/kapitan/Cooooodiiiing/psyco/psyco-deploy/toolchain/task-get-sha256-from-git.yaml for rewrd => (item={'name': 'psyco-auth', 'url': 'https://github.com/DIVAtons/go-auth.git', 'container_port': 8080, 'env': {'JWT_SECRET': 'woeafji#@ORvosifhe0w9@#ORhohfweu'}})[0m
+[0;36mincluded: /home/kapitan/Cooooodiiiing/psyco/psyco-deploy/toolchain/task-get-sha256-from-git.yaml for rewrd => (item={'name': 'psyco-meets', 'branch': 'postgres', 'url': 'https://github.com/DIVAtons/go-meetings.git', 'container_port': 8080})[0m
+
+TASK [Get sha256 for repos] ****************************************************
+[0;32mok: [rewrd][0m
+
+TASK [Set sha sum for item] ****************************************************
+[0;32mok: [rewrd][0m
+
+TASK [Get sha256 for repos] ****************************************************
+[0;32mok: [rewrd][0m
+
+TASK [Set sha sum for item] ****************************************************
+[0;32mok: [rewrd][0m
+
+TASK [Get sha256 for repos] ****************************************************
+[0;32mok: [rewrd][0m
+
+TASK [Set sha sum for item] ****************************************************
+[0;32mok: [rewrd][0m
+
+TASK [Check sha256] ************************************************************
+[0;32mok: [rewrd] => {[0m
+[0;32m    "msg": {[0m
+[0;32m        "psyco-arts": "0815a4a",[0m
+[0;32m        "psyco-auth": "0815a4a",[0m
+[0;32m        "psyco-meets": "dd27c38"[0m
+[0;32m    }[0m
+[0;32m}[0m
+
+TASK [Check previos sha256] ****************************************************
+[0;32mok: [rewrd] => {[0m
+[0;32m    "msg": {[0m
+[0;32m        "psyco-arts": "0815a4a",[0m
+[0;32m        "psyco-auth": "0815a4a",[0m
+[0;32m        "psyco-meets": "dd27c38"[0m
+[0;32m    }[0m
+[0;32m}[0m
+
+TASK [Build docker images] *****************************************************
+[0;36mskipping: [rewrd] => (item={'name': 'psyco-arts', 'url': 'https://github.com/DIVAtons/go-articles.git', 'container_port': 8080}) [0m
+[0;36mskipping: [rewrd] => (item={'name': 'psyco-auth', 'url': 'https://github.com/DIVAtons/go-auth.git', 'container_port': 8080, 'env': {'JWT_SECRET': 'woeafji#@ORvosifhe0w9@#ORhohfweu'}}) [0m
+[0;36mskipping: [rewrd] => (item={'name': 'psyco-meets', 'branch': 'postgres', 'url': 'https://github.com/DIVAtons/go-meetings.git', 'container_port': 8080}) [0m
+[0;36mskipping: [rewrd][0m
+
+TASK [Set changed fact] ********************************************************
+[0;36mskipping: [rewrd] => (item={'name': 'psyco-arts', 'url': 'https://github.com/DIVAtons/go-articles.git', 'container_port': 8080}) [0m
+[0;36mskipping: [rewrd] => (item={'name': 'psyco-auth', 'url': 'https://github.com/DIVAtons/go-auth.git', 'container_port': 8080, 'env': {'JWT_SECRET': 'woeafji#@ORvosifhe0w9@#ORhohfweu'}}) [0m
+[0;36mskipping: [rewrd] => (item={'name': 'psyco-meets', 'branch': 'postgres', 'url': 'https://github.com/DIVAtons/go-meetings.git', 'container_port': 8080}) [0m
+[0;36mskipping: [rewrd][0m
+
+TASK [Write vars file] *********************************************************
+[0;32mok: [rewrd][0m
+
+PLAY [Deploy services via Docker-compose file] *********************************
+
+TASK [Gathering Facts] *********************************************************
+[0;32mok: [rewrd][0m
+
+TASK [Stop if repos did not change] ********************************************
+
+PLAY RECAP *********************************************************************
+[0;33mrewrd[0m                      : [0;32mok=25  [0m [0;33mchanged=2   [0m unreachable=0    failed=0    [0;36mskipped=4   [0m rescued=0    ignored=0   

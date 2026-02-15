@@ -1,0 +1,74 @@
+version: "1.0"
+services:
+  {%for service in deploy_repos %}
+
+    {{ service.name }}: 
+      image: {{service.name}}:{{apps[service.name]}}
+      ports:
+        - {{ ports[service.name]}}:{{service.container_port}}
+
+      networks:
+        - {{user}}-network
+      
+      {% if databases is defined%}
+
+      depends_on:
+         {{user}}-db:
+            condition: service_healthy
+
+      {%endif%}
+
+      environment:
+        DB_USER: {{ user }}
+        DB_NAME: {{ service.name | replace('-', '_') }}
+        DB_PASSWORD: {{ db_password }}
+        DB_PORT: 5432 
+        DB_HOST: {{ user }}-db 
+{% if service.env is defined %}
+    {% for key, value in service.env.items() %}
+    {{ key }}: {{ value }}
+    {% endfor %}
+{% endif %}
+  {% endfor %}
+
+{% if databases is defined %}
+  {% for db in databases %}
+    {% if db.name == "postgres" %}
+
+    {{ user }}-db:   
+      image: postgres:16
+      restart: unless-stopped
+      container_name: {{user}}-db
+      ports:
+        - {{ports.postgres}}:5432
+      environment:
+        POSTGRES_USER: {{ user }} 
+        POSTGRES_PASSWORD: {{ db_password }} 
+        POSTGRES_DB: test
+
+      networks:
+        - {{user}}-network
+
+      volumes:
+        - pgdata:/var/lib/postgresql/data/
+        - {{migration_dir}}:/docker-entrypoint-initdb.d/
+
+      healthcheck:
+        test: ["CMD-SHELL", "pg_isready -U {{user}}"]
+        interval: 10s
+        timeout: 5s
+        retries: 5
+        start_period: 10s
+
+volumes:
+  pgdata: 
+
+    {%endif%}
+  {%endfor%}
+{%endif%}
+
+networks:
+  {{user}}-network:
+    driver: bridge
+
+

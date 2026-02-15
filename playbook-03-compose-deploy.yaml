@@ -1,0 +1,140 @@
+- name: Deploy services via Docker-compose file
+  hosts: deploy
+  vars:
+    migration_dir: "/var/{{user}}-migrations/"
+    node_read_file: latest-app.yaml
+  vars_files:
+    - vars-secret.yaml
+    - vars-deploy.yaml
+
+  tasks:
+    - name: Stop if repos did not change
+      meta: end_play
+      when: change_repos is defined and not change_repos
+
+
+    - name: Read remote vars from latest-app file
+      include_tasks: ./toolchain/task-read-file-from-node.yaml
+
+    - name: Load vars into Ansible
+      ansible.builtin.set_fact:
+        apps: "{{ remote_vars.content | b64decode | from_yaml }}"
+
+    - name: Check apps
+      debug:
+        msg: "{{apps}}"
+
+    - name: Prepare ports fact
+      set_fact:
+        ports: {}
+
+    - name: Get free ports for app
+      include_tasks: ./toolchain/task-get-free-port-loop.yaml
+      loop: "{{ deploy_repos }}"
+
+    - name: Find ports for databases
+      include_tasks: ./toolchain/task-get-free-port-loop.yaml
+      loop: "{{ databases }}"
+
+    - name: Check if docker-compose file exists
+      ansible.builtin.stat:
+        path: "{{workdir}}docker-compose.yaml"
+      register: config_file
+      become_user: "{{ user }}"
+      become: true
+
+    - name: Stop previos containers (preserve for restart)
+      community.docker.docker_compose_v2:
+        project_src: "{{ workdir }}"
+        state: stopped
+        pull: never
+        build: never
+      register: compose_stop
+      when: config_file.stat.exists
+      become: true
+
+
+    #- name: Create dir for db
+    #  file:
+    #    path: "{{workdir}}db"
+    #    state: directory
+    #    owner: "{{user}}"
+    #    group: "{{user}}"
+    #    mode: '0755'
+    #  become: true
+
+    - name: Create migration dir
+      file:
+        path: "{{migration_dir}}"
+        state: directory
+        owner: "{{user}}"
+        group: "{{user}}"
+        mode: '0755'
+      become: true
+
+    #- name: Pass databases file
+    #  template:
+    #    src: ./files/compose-dbs.yaml.j2
+    #    dest: "{{workdir}}db/docker-compose.yaml"  # путь на удалённом хосте
+    #    owner: "{{user}}"
+    #    group: "{{user}}"
+    #    mode: '0600'
+    #  become_user: "{{ user }}"
+    #  become: true
+    #  when: databases is defined
+
+    - name: Copy the migrations
+      template:
+        src: "{{ item }}"
+        dest: "{{migration_dir}}{{ item | basename | regex_replace('\\.j2$', '') }}"
+        owner: "{{user}}"
+        group: "{{user}}"
+        mode: '0755'
+      loop: "{{ lookup('fileglob', './files/migrations/*.j2', wantlist=True) }}"
+      become: true
+      when: databases is defined
+
+    #- name: Start/ensure db services
+    #  community.docker.docker_compose_v2:
+    #    project_src: "{{workdir}}db"
+    #    state: present  # Ensures containers are running
+    #    build: never
+    #  become: true
+    #  when: databases is defined
+
+    - name: Pass docker-compose file
+      template:
+        src: ./files/docker-compose.yaml.j2
+        dest: "{{workdir}}docker-compose.yaml"  # путь на удалённом хосте
+        owner: "{{user}}"
+        group: "{{user}}"
+        mode: '0600'
+      become_user: "{{ user }}"
+      become: true
+
+    - name: Start/ensure docker-compose services
+      community.docker.docker_compose_v2:
+        project_src: "{{workdir}}"
+        state: present  # Ensures containers are running
+        build: never
+      become: true
+
+
+
+    - name: Write ports file
+      copy:
+        dest: "{{workdir}}ports.yaml"
+        content: "{{ ports | to_nice_yaml }}"
+        owner: "{{ user }}"
+        group: "{{ user }}"
+        mode: '0600'
+      become: true
+      become_user: "{{ user }}"
+
+
+
+
+
+
+
+

@@ -1,0 +1,68 @@
+- name: Onhost docker build playbook
+  hosts: build
+  vars:
+    node_read_file: latest-app.yaml
+
+  vars_files:
+    - vars-secret.yaml
+    - vars-deploy.yaml
+
+  tasks:
+    - name: Init sha_sums
+      set_fact:
+        sha_sums: {}
+
+# TODO: Create init playbook for installing shit
+#    - name: Check docker present
+#      include_tasks: ./toolchain/task-docker-install.yaml
+    - name: Read previos sha265 sums of containers
+      include_tasks: ./toolchain/task-read-file-from-node.yaml
+
+    - name: Load vars into Ansible
+      ansible.builtin.set_fact:
+        exsisting: "{{ remote_vars.content | b64decode | from_yaml }}"
+      when: remote_file.stat.exists
+
+
+
+
+    - name: Get sha256 of exsisting repos
+      include_tasks: ./toolchain/task-get-sha256-from-git.yaml
+      loop: "{{ deploy_repos }}"
+
+    - name: Check sha256
+      debug:
+        msg: "{{ sha_sums}}"
+
+    - name: Check previos sha256
+      debug:
+        msg: "{{ exsisting }}"
+      when: exsisting is defined
+
+    - name: Build docker images
+      docker_image:
+        name: "{{ item.name }}"
+        tag: "{{sha_sums[item.name]}}"
+        source: build
+        build:
+          path: "{{workdir}}{{item.name}}"
+      loop: "{{ deploy_repos }}"
+      when: (exsisting is defined and sha_sums[item.name] != exsisting[item.name]) or (exsisting is not defined)
+      become: true
+      
+    - name: Set changed fact 
+      set_fact:
+        change_repos: true
+      loop: "{{ deploy_repos }}"
+      when: exsisting is not defined or (exsisting is defined and sha_sums[item.name] != exsisting[item.name])
+
+    - name: Write vars file
+      copy:
+        dest: "{{workdir}}latest-app.yaml"
+        content: "{{ sha_sums | to_nice_yaml }}"
+        owner: "{{ user }}"
+        group: "{{ user }}"
+        mode: '0600'
+      become: true
+      become_user: "{{ user }}"
+

@@ -1,0 +1,8 @@
+{% for service in deploy_repos %}
+
+CREATE DATABASE {{ service.name | replace("-", "_") }};
+
+
+GRANT ALL PRIVILEGES ON DATABASE {{ service.name | replace("-", "_") }} 
+TO {{ user }};
+{% endfor %}

@@ -1,0 +1,19 @@
+- name: Download repos and deploy docker containers
+  hosts: deploy
+  vars_files:
+    - vars-secret.yaml
+    - vars-deploy.yaml
+
+  pre_tasks:
+    - name: Create user for deploy
+      ansible.builtin.user:
+        name: "{{ user }}"
+      become: true
+   
+  roles:
+    - role: repo
+      vars:
+        personal_access_token: "{{pat}}"
+        dir: "{{ workdir }}"
+        repos: "{{ deploy_repos }}"
+

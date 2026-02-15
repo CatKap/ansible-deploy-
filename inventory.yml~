@@ -1,0 +1,38 @@
+deploy:
+  hosts:
+    rewrd:
+      ansible_sudo_pass: hAOe[47V]JnPZ5de
+      ansible_user: kapitan
+      ansible_remote_tmp: /tmp
+      ansible_ssh_common_args: '-o ForwardAgent=yes'
+
+build:
+  hosts:
+    rewrd:
+      ansible_sudo_pass: hAOe[47V]JnPZ5de
+      ansible_user: kapitan
+      ansible_remote_tmp: /tmp
+      ansible_ssh_common_args: '-o ForwardAgent=yes'
+
+router:
+  hosts:
+    test.oks.rewrd.ru:
+      ansible_sudo_pass: hAOe[47V]JnPZ5de
+      ansible_user: kapitan
+      ansible_remote_tmp: /tmp
+      ansible_ssh_private_key_file: /home/kapitan/.ssh/tv.box
+      ansible_ssh_common_args: '-o ForwardAgent=yes'
+      ansible_port: 838
+
+front:
+  hosts:
+    front-oks.rewrd.ru:
+      ansible_sudo_pass: hAOe[47V]JnPZ5de
+      ansible_user: kapitan
+      ansible_remote_tmp: /tmp
+      ansible_ssh_private_key_file: /home/kapitan/.ssh/tv.box
+      ansible_ssh_common_args: '-o ForwardAgent=yes'
+      ansible_port: 838
+
+
+

@@ -1,0 +1,13 @@
+
+PLAY [all] *********************************************************************
+
+TASK [set_fact] ****************************************************************
+[0;32mok: [rewrd][0m
+
+PLAY [Download repos and deploy docker containers] *****************************
+
+TASK [Gathering Facts] *********************************************************
+[1;35m[WARNING]: Host 'rewrd' is using the discovered Python interpreter at '/usr/bin/python3.11', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.20/reference_appendices/interpreter_discovery.html for more information.[0m
+[0;32mok: [rewrd][0m
+
+TASK [Create user for deploy] **************************************************

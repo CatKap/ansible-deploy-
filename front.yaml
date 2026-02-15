@@ -1,0 +1,7 @@
+- hosts: all
+  gather_facts: false
+  pre_tasks:
+    - set_fact:
+        change_repos: false
+
+- import_playbook: playbook-10-front-deploy.yaml

@@ -1,0 +1,55 @@
+- name: Provide clear template for routing
+  hosts: router
+  vars_files:
+    - vars-secret.yaml
+    - vars-deploy.yaml
+  vars:
+    node_read_file: "ports.yaml"
+    cors_host: "{{inventory_hostname}}"
+
+
+  tasks:
+    - name: Read remote vars from ports file
+      include_tasks: ./toolchain/task-read-file-from-node.yaml
+  
+    - name: Check
+      debug:
+        msg: "{{node_read_file}}"
+    - name: Load vars into Ansible
+      ansible.builtin.set_fact:
+        ports: "{{ remote_vars.content | b64decode | from_yaml }}"
+
+    - name: Split host fact
+      set_fact:
+        host_splitted: "{{inventory_hostname | split('.')}}"
+
+    - name: Delete last part of domain name
+      set_fact:
+        cors_host: "{{host_splitted[1:] | join('.')}}"
+      when: host_splitted | length > 2
+
+    - name: Check cors
+      debug:
+        msg: "{{cors_host}}"
+
+    - name: Pass nginx config template
+      template:
+        src: ./files/nginx-config.conf.j2
+        dest: "/etc/nginx/sites-enabled/{{inventory_hostname}}.conf"
+        backup: false
+      become: true
+
+
+    - name: Check nginx configuration
+      command: nginx -t
+      become: true
+
+    - name: Restart the nginx service
+      ansible.builtin.systemd_service:
+        name: nginx
+        state: restarted
+      become: true # Requires elevated privileges to manage services
+
+    
+
+

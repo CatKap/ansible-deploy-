@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+
+# =========================
+# CONFIG
+# =========================
+HOST="https://api-oks.rewrd.ru/meets/events/new"
+EVENTS_COUNT=3
+#TOKEN="a"
+TOKEN="eyJhbGciOiJSUzI1NiIsImtpZCI6IlRMYzVqU3dnMTBVIiwidHlwIjoiSldUIn0.eyJ1c2VyX2lkIjoxLCJlbWFpbCI6ImpvaG4uZG9lQGV4YW1wbGUuY29tIiwiaXNzIjoicHN5Y2hvLWF1dGgiLCJzdWIiOiIxIiwiZXhwIjoxNzcwMTY0MDMxLCJpYXQiOjE3NzAxMzg4MzF9.qIUJgYZIC2CWBhGx5uNsaQbT7Qv42MMpIjuk2tg6D6H40TGCRXN19MK3L3csKMzww8gCIj4a9EL7YVsmFzqI1XK8fEMK1EIosj9K4gyc6ejDRZZ4B-q4NOVol1vsxV2BOWI_ExwIudx11zB_3XKESqAVsakRG3xd3Dqv9ESihFYDT6aFi0dF-vVSCHgsgUktrt1CXM_wVGhf9Y4j3M9W8KdxB9rXjWUAS-mg9PItzlGczjKmYQE4820yKuUM7J3O3a_rWMC2es7YcFU0UAC5-TFMFq67fpdo9xPY-gT4cjjm3yzuoXZQlm86e2KSfrXRNwe7bXpTiw6uwI9DeYn31w"
+
+# =========================
+# SCRIPT
+# =========================
+for ((i=1; i<=EVENTS_COUNT; i++)); do
+  TIME=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+
+  echo "Creating test event #$i"
+  echo "$HOST"
+  curl -s -X POST "$HOST" \
+    -H "Content-Type: application/json" \
+    -H "Authorization: Bearer $TOKEN"\
+    -d "{
+      \"name\": \"Meeting of psychopaths #$i\",
+      \"desc\": \"Everyone will be pressured!\",
+      \"ctg\": \"BestCath\",
+      \"time\": \"$TIME\"
+    }"
+
+  echo
+done
+

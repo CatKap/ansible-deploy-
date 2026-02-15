@@ -1,0 +1,34 @@
+{% if databases is defined %}
+services:
+  {% for db in databases %}
+    {% if db.name == "postgres" %}
+
+    {{ user }}-db:   
+      image: postgres:16
+      restart: unless-stopped
+      container_name: {{user}}-db
+      user: "root"
+      ports:
+        - {{ports.postgres}}:5432
+      environment:
+        POSTGRES_USER: {{ user }} 
+        POSTGRES_PASSWORD: {{ db_password }} 
+        POSTGRES_DB: postgres
+
+      networks:
+        - {{user}}-network
+
+      volumes:
+        - pgdata:/var/lib/postgresql/data/
+        - {{migration_dir}}:/docker-entrypoint-initdb.d/
+
+volumes:
+  pgdata: 
+
+    {%endif%}
+  {%endfor%}
+{%endif%}
+
+networks:
+  {{user}}-network:
+    driver: bridge
