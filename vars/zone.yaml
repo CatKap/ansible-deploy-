@@ -1,0 +1,11 @@
+def_ip: 194.87.98.120
+
+dns_provider: regru
+domain: storyball.online
+
+# example config
+#zone: 
+#  api: "{{def_ip}}"
+#  router: "{{def_ip}}"
+#  build: "{{def_ip}}"
+#  registry: "{{def_ip}}"

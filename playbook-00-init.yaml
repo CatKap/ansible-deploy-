@@ -1,0 +1,84 @@
+# Install docker on hosts 
+#
+# Install custom nginx 
+#
+
+# Set this to the state
+
+#- import_playbook: ./toolchain/playbook-custom-nginx.yml
+- import_playbook: ./toolchain/playbook-docker-registry.yaml
+- name: Global init check
+  hosts: all
+  vars_files: 
+    inventory.yml
+    vars/zone.yaml
+
+  vars:
+    certdir: "{{playbook_dir}}/certs/"
+    certdst: "/etc/certs/"
+
+
+  tasks:
+    - name: Check init phase configuration 
+      kapitan.usefull.state.get:
+        key: "{{inventory_hostname}}.init_ok"
+      register: is_init
+      become: True
+
+    - name: Debug for sure
+      debug:
+        msg: "{{is_init}}"
+
+
+    - name: End play if init sucsesfull
+      meta: end_play
+      when: is_init['value'] is not none
+
+    - include_tasks: ./toolchain/task-docker-install.yaml
+
+      when: router is defined
+
+    
+
+    - name: Check ssl certs directory on host
+      ansible.builtin.file:
+        path: "{{certdst}}"
+        state: directory
+        owner: root
+        group: root
+      become: true
+
+
+    - name: Transfer ssl key 
+      ansible.builtin.copy:
+        src: "{{certdir}}{{item}}"
+        dest: "{{certdst}}{{item}}"
+      become: true
+      loop:
+        - privkey.pem
+        - fullchain.pem
+
+    - name: Transfer default nginx setup 
+      ansible.builtin.copy:
+        src: "files/nginx-base-config.conf.j2"
+        dest: "/etc/nginx/nginx.conf"
+      become: true
+
+    - name: Test nginx 
+      ansible.builtin.command:
+        cmd: /usr/sbin/nginx -t
+      become: true
+      
+
+    - name: Set init phase configuration for host 
+      kapitan.usefull.state.set:
+        key: "{{inventory_hostname}}.init_ok"
+        value: True
+      become: True
+
+
+
+
+
+
+

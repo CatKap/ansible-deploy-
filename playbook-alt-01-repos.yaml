@@ -1,0 +1,24 @@
+- name: Download repos and deploy docker containers
+  hosts: deploy
+  vars_files:
+    - vars-secret.yaml
+    - vars-deploy.yaml
+
+  pre_tasks:
+    - name: Create user for deploy
+      ansible.builtin.user:
+        name: "{{ user }}"
+      become: true
+
+
+
+  tasks:
+    - name: Clone repositories using PAT
+      git:
+         repo: "{{ 'https://{}:@{}'.format(pat, item.url | regex_replace('https://', '')) }}"
+         dest: "{{ workdir }}{{ item.name }}"
+         version: "{{ item.branch }}"
+         force: true
+      loop: "{{ deploy_repos }}"
+      become: true
+      become_user: "{{user}}"

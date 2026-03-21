@@ -1,3 +1,4 @@
+CREATE DATABASE {{ user | replace("-", "_") }};
 {% for service in deploy_repos %}
 
 CREATE DATABASE {{ service.name | replace("-", "_") }};

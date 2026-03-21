@@ -1,0 +1,8 @@
+# Defines dns zone 
+# Get ssl certificates
+# Install registry
+- import_playbook: metabook-00-dns-zone.yaml
+- import_playbook: metabook-01-ssl-certs.yaml 
+
+
+

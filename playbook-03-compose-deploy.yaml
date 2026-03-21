@@ -3,9 +3,14 @@
   vars:
     migration_dir: "/var/{{user}}-migrations/"
     node_read_file: latest-app.yaml
-  vars_files:
-    - vars-secret.yaml
-    - vars-deploy.yaml
+
+  pre_tasks:
+    - name: Include vars
+      ansible.builtin.include_vars:
+        dir: vars/
+        extensions:
+          - yml
+          - yaml
 
   tasks:
     - name: Stop if repos did not change
@@ -52,6 +57,7 @@
       register: compose_stop
       when: config_file.stat.exists
       become: true
+      ignore_errors: true
 
 
     #- name: Create dir for db
@@ -118,8 +124,6 @@
         state: present  # Ensures containers are running
         build: never
       become: true
-
-
 
     - name: Write ports file
       copy:

@@ -4,17 +4,21 @@
     node_read_file: latest-app.yaml
 
   vars_files:
-    - vars-secret.yaml
-    - vars-deploy.yaml
+    inventory.yml
+
+  pre_tasks:
+    - name: Include vars
+      ansible.builtin.include_vars:
+        dir: vars/
+        extensions:
+          - yml
+          - yaml
 
   tasks:
     - name: Init sha_sums
       set_fact:
         sha_sums: {}
 
-# TODO: Create init playbook for installing shit
-#    - name: Check docker present
-#      include_tasks: ./toolchain/task-docker-install.yaml
     - name: Read previos sha265 sums of containers
       include_tasks: ./toolchain/task-read-file-from-node.yaml
 
@@ -22,9 +26,6 @@
       ansible.builtin.set_fact:
         exsisting: "{{ remote_vars.content | b64decode | from_yaml }}"
       when: remote_file.stat.exists
-
-
-
 
     - name: Get sha256 of exsisting repos
       include_tasks: ./toolchain/task-get-sha256-from-git.yaml
@@ -47,14 +48,8 @@
         build:
           path: "{{workdir}}{{item.name}}"
       loop: "{{ deploy_repos }}"
-      when: (exsisting is defined and sha_sums[item.name] != exsisting[item.name]) or (exsisting is not defined)
+      when: exsisting is defined and (exsisting[item.name] is not defined or sha_sums[item.name] != exsisting[item.name]) or (exsisting is not defined)
       become: true
-      
-    - name: Set changed fact 
-      set_fact:
-        change_repos: true
-      loop: "{{ deploy_repos }}"
-      when: exsisting is not defined or (exsisting is defined and sha_sums[item.name] != exsisting[item.name])
 
     - name: Write vars file
       copy:
@@ -65,4 +60,7 @@
         mode: '0600'
       become: true
       become_user: "{{ user }}"
+
+
+
 

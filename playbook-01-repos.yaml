@@ -2,9 +2,15 @@
   hosts: deploy
   vars_files:
     - vars-secret.yaml
-    - vars-deploy.yaml
 
   pre_tasks:
+    - name: Include vars
+      ansible.builtin.include_vars:
+        dir: vars/
+        extensions:
+          - yml
+          - yaml
+
     - name: Create user for deploy
       ansible.builtin.user:
         name: "{{ user }}"
@@ -13,6 +19,7 @@
   roles:
     - role: repo
       vars:
+        use_git: yes
         personal_access_token: "{{pat}}"
         dir: "{{ workdir }}"
         repos: "{{ deploy_repos }}"

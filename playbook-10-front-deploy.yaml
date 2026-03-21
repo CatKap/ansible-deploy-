@@ -1,18 +1,22 @@
 - name: Deploy front repository
   hosts: front
-  vars_files:
-    - vars-secret.yaml
-    - vars-deploy.yaml
+
+  pre_tasks:
+    - name: Include vars
+      ansible.builtin.include_vars:
+        dir: vars/
+        extensions:
+          - 'yml'
+          - 'yaml'
 
   roles:
     - role: repo
       vars:
+        use_git: true
         personal_access_token: "{{pat}}"
         dir: "{{workdir}}"
         repos: "{{front}}"
 
-            
-            
 
   tasks:
 

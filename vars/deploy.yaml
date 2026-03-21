@@ -1,0 +1,73 @@
+workdir: /var/orbit/
+db_host: localhost
+user: orbit
+
+databases:
+  - name: postgres 
+
+#front:
+#  - name: psyco-front
+#    url: https://github.com/DIVAtons/psyco-front 
+#    branch: dev
+#    dir: dist
+
+
+
+deploy_repos:
+  - name: auth
+    url: https://github.com/HakaChill/def-auth.git    
+    branch: release/1.0
+    container_port: 8080
+    env:
+      JWT_SECRET: "{{ jwt_secret }}"
+  - name: sate-little 
+    url: https://github.com/HakaChill/bek.git
+    branch: master
+    container_port: 3000
+    env:
+      DATABASE_URL: "postgresql://{{user}}:{{db_password}}@{{user}}-db:5432/{{ user | replace('-', '_') }}?schema=public"
+
+
+
+  #- name: psyco-meets 
+  #  branch: postgres
+  #  url: https://github.com/DIVAtons/go-meetings.git
+  #  container_port: 8080
+  
+auth:
+  service: auth
+  jwks_uri: "jwks"
+
+uri_map:
+  sate-little:
+    base: "sat/"
+    public: 
+      - '' # Means /
+
+
+  auth:
+    base: "auth/"
+    public:
+      - 'login'
+#    
+#
+#  psyco-meets:
+#    base: "meets/"
+#    public:
+#      - 'public/events'
+#      - 'public/cathegorys'
+#    private:
+#      - ""
+
+
+cors_policy:
+  allowed_methods:
+    - POST
+    - GET
+    - DELETE
+
+
+
+
+
+

@@ -1,17 +1,33 @@
 - name: Provide clear template for routing
   hosts: router
-  vars_files:
-    - vars-secret.yaml
-    - vars-deploy.yaml
+
+  pre_tasks:
+    - name: Include vars
+      ansible.builtin.include_vars:
+        dir: vars/
+        extensions:
+          - yml
+          - yaml
   vars:
     node_read_file: "ports.yaml"
     cors_host: "{{inventory_hostname}}"
 
-
   tasks:
     - name: Read remote vars from ports file
       include_tasks: ./toolchain/task-read-file-from-node.yaml
-  
+
+    - debug:
+        msg: "{{uri_map}}"
+
+    - debug:
+        msg: "{{deploy_repos}}"
+        
+    - name: Cache directory
+      ansible.builtin.file:
+        path: /data/nginx/{{inventory_hostname}}/
+        state: directory
+      become: true
+
     - name: Check
       debug:
         msg: "{{node_read_file}}"
@@ -49,7 +65,3 @@
         name: nginx
         state: restarted
       become: true # Requires elevated privileges to manage services
-
-    
-
-

@@ -20,16 +20,25 @@ services:
 
       environment:
         DB_USER: {{ user }}
-        DB_NAME: {{ service.name | replace('-', '_') }}
+        DB_NAME: {{ user }}
         DB_PASSWORD: {{ db_password }}
         DB_PORT: 5432 
         DB_HOST: {{ user }}-db 
+
 {% if service.env is defined %}
     {% for key, value in service.env.items() %}
     {{ key }}: {{ value }}
     {% endfor %}
 {% endif %}
   {% endfor %}
+
+
+{% if custom_services is defined %}
+  
+  {{custom_services}}
+
+{% endif %}
+
 
 {% if databases is defined %}
   {% for db in databases %}

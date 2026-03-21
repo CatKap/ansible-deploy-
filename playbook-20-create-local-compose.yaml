@@ -1,0 +1,12 @@
+- name: Create a docker compose file for local project deploying
+  hosts: build 
+
+  pre_tasks:
+    - name: Include vars
+      ansible.builtin.include_vars:
+        dir: vars/
+        extensions:
+          - yml
+          - yaml
+
+
