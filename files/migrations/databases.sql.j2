@@ -1,4 +1,9 @@
+CREATE SCHEMA dev_schema;
+GRANT USAGE ON SCHEMA dev_schema TO {{ user | replace("-", "_") }};
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA sat_schema TO {{ user | replace("-", "_") }};
+
 CREATE DATABASE {{ user | replace("-", "_") }};
+
 {% for service in deploy_repos %}
 
 CREATE DATABASE {{ service.name | replace("-", "_") }};

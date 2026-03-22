@@ -20,12 +20,32 @@ deploy_repos:
     container_port: 8080
     env:
       JWT_SECRET: "{{ jwt_secret }}"
+  
+  - name: traj
+    url: https://github.com/HakaChill/polet_govna.git    
+    branch: main 
+    container_port: 8080
+    env:
+      SERVER_PORT: 8080
+      LOG_LEVEL: info
+      READ_TIMEOUT: 10
+      WRITE_TIMEOUT: 10
+      IDLE_TIMEOUT: 60
+      ENABLE_PROFILING: false
+    
+  - name: tle-manager 
+    url: https://github.com/HakaChill/tle-manager.git    
+    branch: master 
+    container_port: 8000
+    
+
+
   - name: sate-little 
     url: https://github.com/HakaChill/bek.git
     branch: master
     container_port: 3000
     env:
-      DATABASE_URL: "postgresql://{{user}}:{{db_password}}@{{user}}-db:5432/{{ user | replace('-', '_') }}?schema=public"
+      DATABASE_URL: "postgresql://{{user}}:{{db_password}}@{{user}}-db:5432/{{ user | replace('-', '_') }}?schema=dev_schema"
 
 
 
@@ -49,7 +69,23 @@ uri_map:
     base: "auth/"
     public:
       - 'login'
+      - 'signup'
+    private:
+      - 'profile'
+  
+  tle-manager:
+    base: "manager/"
+    public:
+      - ''
+
+
+
+  traj:
+    base: 'traj/'
+    public:
+      - '' 
 #    
+#
 #
 #  psyco-meets:
 #    base: "meets/"
